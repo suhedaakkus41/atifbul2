@@ -36,7 +36,7 @@ st.markdown(
 }
 .stApp { background: var(--zemin); color: var(--yazi);
          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-html { font-size: clamp(14px, 0.25vw + 12.6px, 17px); }
+html { font-size: clamp(13px, 0.2vw + 11.4px, 15px); }
 /* Genişlik, sol panelden sonra kalan alana göre hesaplanır (vw değil); iki yanda nefes payı bırakılır. */
 .block-container { width: 100%; max-width: 1480px; box-sizing: border-box; margin: 0 auto;
                    padding: 1.4rem clamp(1rem, 2.6vw, 3rem) 3rem; }
@@ -60,8 +60,8 @@ header[data-testid="stHeader"] { background: transparent !important; }
 
 .st-key-sayfa_menu { background: var(--gri-acik); border-radius: 18px; padding: 6px; margin-bottom: 8px; }
 .st-key-sayfa_menu [data-testid="stVerticalBlock"] { gap: 6px; }
-.st-key-sayfa_menu button { min-height: 54px !important; border-radius: 13px !important; border: 0 !important; justify-content: flex-start !important; padding: 0 16px !important; }
-.st-key-sayfa_menu button p { font-size: 1.08rem !important; font-weight: 600 !important; white-space: nowrap !important; }
+.st-key-sayfa_menu button { min-height: 46px !important; border-radius: 13px !important; border: 0 !important; justify-content: flex-start !important; padding: 0 16px !important; }
+.st-key-sayfa_menu button p { font-size: 1rem !important; font-weight: 600 !important; white-space: nowrap !important; }
 .st-key-sayfa_menu button[data-testid="stBaseButton-secondary"] { background: transparent !important; color: var(--yazi) !important; box-shadow: none !important; }
 .st-key-sayfa_menu button[data-testid="stBaseButton-secondary"] p { color: var(--yazi) !important; }
 .st-key-sayfa_menu button[data-testid="stBaseButton-secondary"]:hover { background: var(--gri-orta) !important; }
@@ -72,7 +72,7 @@ header[data-testid="stHeader"] { background: transparent !important; }
 
 /* ---------- Büyük sayfa başlığı ---------- */
 .buyuk { margin: 0.2rem 0 1.4rem; }
-.buyuk h1 { font-size: clamp(2rem, 2.4vw + 1rem, 2.9rem); font-weight: 800; letter-spacing: -0.03em; color: var(--yazi); margin: 0; padding: 0; line-height: 1.1; }
+.buyuk h1 { font-size: clamp(1.7rem, 1.6vw + 1rem, 2.4rem); font-weight: 800; letter-spacing: -0.03em; color: var(--yazi); margin: 0; padding: 0; line-height: 1.1; }
 .buyuk p { font-size: 1.12rem; color: var(--yazi2); margin: 0.4rem 0 0; font-weight: 500; }
 .adim-seridi { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.8rem 0 0; }
 .adim-seridi span { background: #fff; border: 1px solid var(--ayrac); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 0.9rem; color: var(--yazi); }
@@ -80,15 +80,15 @@ header[data-testid="stHeader"] { background: transparent !important; }
 
 /* ---------- Kartlar ---------- */
 [class*="st-key-kart"], .st-key-sonuc_kutu, .st-key-ozet_kutu, .st-key-atif_kutu, .st-key-kayit_kutu, .st-key-ayrinti_kutu {
-    background: var(--kart); border-radius: 22px; padding: 26px 28px; box-shadow: var(--golge); border: 1px solid rgba(0,0,0,0.04); }
-.st-key-sonuc_kutu, .st-key-ozet_kutu, .st-key-atif_kutu, .st-key-kayit_kutu, .st-key-ayrinti_kutu { padding: 22px 24px; height: 100%; }
+    background: var(--kart); border-radius: 20px; padding: 20px 24px; box-shadow: var(--golge); border: 1px solid rgba(0,0,0,0.04); }
+.st-key-sonuc_kutu, .st-key-ozet_kutu, .st-key-atif_kutu, .st-key-kayit_kutu, .st-key-ayrinti_kutu { padding: 18px 20px; height: 100%; }
 .st-key-kart_pdf1 .bolum, .st-key-sonuc_kutu .bolum, .st-key-ozet_kutu .bolum, .st-key-atif_kutu .bolum,
 .st-key-kayit_kutu .bolum, .st-key-ayrinti_kutu .bolum { margin-top: 0; padding-top: 0; border-top: 0; }
-.sec { display: flex; align-items: center; gap: 12px; font-size: 1.45rem; font-weight: 700; color: var(--yazi); letter-spacing: -0.015em; }
-.num { width: 34px; height: 34px; border-radius: 50%; background: var(--mavi); color: #fff;
+.sec { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 700; color: var(--yazi); letter-spacing: -0.015em; }
+.num { width: 30px; height: 30px; border-radius: 50%; background: var(--mavi); color: #fff;
        display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 700; flex: none; }
-.secalt { font-size: 0.97rem; color: var(--yazi2); margin: 4px 0 16px 46px; }
-.bolum { margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--ayrac); }
+.secalt { font-size: 0.95rem; color: var(--yazi2); margin: 2px 0 12px 40px; }
+.bolum { margin: 16px 0 6px; padding-top: 12px; border-top: 1px solid var(--ayrac); }
 .bolum b { display: block; font-size: 1.1rem; color: var(--yazi); font-weight: 700; }
 .bolum span { display: block; font-size: 0.92rem; color: var(--yazi2); margin-top: 2px; }
 
@@ -103,14 +103,14 @@ div[data-baseweb="input"] input { font-size: 1rem; }
 button { transition: transform .12s ease, box-shadow .15s ease, background .15s ease; }
 button:active { transform: scale(0.97); }
 button[data-testid="stBaseButton-primary"] {
-    background: var(--mavi); color: #fff; border: 0; border-radius: 999px; min-height: 52px; font-weight: 600;
+    background: var(--mavi); color: #fff; border: 0; border-radius: 999px; min-height: 44px; font-weight: 600;
     box-shadow: 0 4px 14px rgba(10,102,204,0.28); }
 button[data-testid="stBaseButton-primary"]:hover { background: var(--mavi-hover); color: #fff; }
-button[data-testid="stBaseButton-primary"] p { font-size: 1.08rem; font-weight: 600; color: #fff; }
+button[data-testid="stBaseButton-primary"] p { font-size: 1rem; font-weight: 600; color: #fff; }
 button[data-testid="stBaseButton-primary"]:disabled { background: var(--gri-orta) !important; box-shadow: none; cursor: not-allowed; }
 button[data-testid="stBaseButton-primary"]:disabled p { color: var(--gri) !important; }
 button[data-testid="stBaseButton-secondary"], .stDownloadButton button {
-    background: #fff; color: var(--mavi); border: 1.5px solid var(--mavi-orta); border-radius: 999px; min-height: 48px; font-weight: 600; box-shadow: none; }
+    background: #fff; color: var(--mavi); border: 1.5px solid var(--mavi-orta); border-radius: 999px; min-height: 40px; font-weight: 600; box-shadow: none; }
 button[data-testid="stBaseButton-secondary"]:hover, .stDownloadButton button:hover { background: var(--mavi-acik); color: var(--mavi-koyu); border-color: var(--mavi); }
 
 /* ---------- Eser tablosu ---------- */
@@ -118,10 +118,10 @@ button[data-testid="stBaseButton-secondary"]:hover, .stDownloadButton button:hov
 
 /* ---------- Atıf sonuç tablosu ---------- */
 .tablo-kap { max-height: clamp(340px, 52vh, 640px); overflow: auto; border-radius: 16px; background: #fff; border: 1px solid var(--ayrac); }
-table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.95rem; }
+table.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.9rem; }
 table.tbl th { position: sticky; top: 0; z-index: 1; background: #F7F8FA; color: var(--yazi2); text-align: left;
-               padding: 13px 16px; border-bottom: 1px solid var(--ayrac); font-weight: 600; font-size: 0.86rem; white-space: nowrap; }
-table.tbl td { padding: 13px 16px; border-bottom: 1px solid #EFEFF4; vertical-align: top; color: var(--yazi); line-height: 1.45; }
+               padding: 9px 12px; border-bottom: 1px solid var(--ayrac); font-weight: 600; font-size: 0.82rem; white-space: nowrap; }
+table.tbl td { padding: 9px 12px; border-bottom: 1px solid #EFEFF4; vertical-align: top; color: var(--yazi); line-height: 1.45; }
 table.tbl tr:last-child td { border-bottom: 0; }
 table.tbl tbody tr:hover td { background: #F5F9FE; }
 table.tbl td.dar { white-space: nowrap; }
@@ -137,13 +137,13 @@ table.tbl td.ilk { font-weight: 600; }
 
 /* ---------- Özet kutuları ---------- */
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 8px 0; }
-.stat { background: var(--gri-acik); border-radius: 18px; padding: 16px 20px; }
+.stat { background: var(--gri-acik); border-radius: 16px; padding: 12px 16px; }
 .stat.yesil { background: var(--mavi-acik); }
 .stat.yesil .d { color: var(--mavi); }
 .stat.sari { background: var(--gri-acik); }
 .stat.sari .d { color: var(--gri-koyu); }
 .stat .e { font-size: 0.9rem; font-weight: 600; color: var(--yazi2); }
-.stat .d { font-size: 2rem; font-weight: 800; color: var(--mavi-koyu); line-height: 1.2; word-break: break-word; letter-spacing: -0.02em; }
+.stat .d { font-size: 1.65rem; font-weight: 800; color: var(--mavi-koyu); line-height: 1.2; word-break: break-word; letter-spacing: -0.02em; }
 .stat .a { font-size: 0.88rem; color: var(--yazi2); margin-top: 6px; line-height: 1.4; }
 
 /* ---------- Yıllara göre dağılım ---------- */
@@ -439,8 +439,8 @@ if sayfa == "Atıf Analizi":
                         tablo,
                         hide_index=True,
                         disabled=["Başlık", "Tür", "Yıl"],
-                        height=430,
-                        row_height=42,
+                        height=340,
+                        row_height=34,
                         key=f"eser_tablosu_{st.session_state.get('tablo_surum', 0)}_{'-'.join(secili_turler)}",
                         column_config={
                             "Seç": st.column_config.CheckboxColumn("Seç", width="small"),

@@ -6,6 +6,7 @@ secondaryBackgroundColor = "#FFFFFF"
 textColor = "#1C1C1E"
 linkColor = "#0A66CC"
 font = "sans serif"
+baseFontSize = 14
 borderColor = "#D1D1D6"
 baseRadius = "large"
 buttonRadius = "full"
