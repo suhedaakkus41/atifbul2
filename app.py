@@ -4,7 +4,7 @@ from datetime import date
 import pandas as pd
 import streamlit as st
 
-from moduller.pdf_analiz import hedef_eser_hazirla, pdf_kontrol_et, ozet, sonuc_satirlari, kaynakca_kaydi_metni, kanit_raporunu_metinlestir
+from moduller.pdf_analiz import hedef_eser_hazirla, pdf_kontrol_et, ozet, kaynakca_kaydi_metni, kanit_raporunu_metinlestir
 from moduller.filtre import (
     TUR_GRUPLARI,
     akademisyen_bul,
@@ -172,6 +172,30 @@ table.tbl td.ilk { font-weight: 600; }
 .adim { display: flex; gap: 12px; align-items: flex-start; margin: 10px 0; font-size: 1.03rem; color: var(--yazi); }
 .adim .n { background: var(--mavi); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: inline-flex;
            align-items: center; justify-content: center; font-weight: 700; flex: none; font-size: 0.9rem; }
+
+/* ---------- PDF: Özet kararı ve Sonuç kontrolleri ---------- */
+.secalt.bos { margin-left: 0; }
+.hukum { display: flex; align-items: center; gap: 14px; border-radius: 16px; padding: 14px 18px; margin: 4px 0 12px; }
+.hukum .ikon { width: 40px; height: 40px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+               font-size: 1.2rem; font-weight: 800; }
+.hukum b { display: block; font-size: 1.25rem; color: var(--yazi); }
+.hukum span:not(.ikon) { display: block; color: var(--yazi2); font-size: 0.95rem; margin-top: 2px; }
+.h-basari { background: var(--mavi-acik); }
+.h-basari .ikon { background: var(--mavi); color: #fff; }
+.h-uyari { background: var(--gri-acik); box-shadow: inset 4px 0 0 var(--mavi); }
+.h-uyari .ikon { background: #fff; color: var(--mavi); box-shadow: inset 0 0 0 2px var(--mavi); }
+.h-bilgi, .h-hata { background: var(--gri-acik); }
+.h-bilgi .ikon, .h-hata .ikon { background: #fff; color: var(--gri-koyu); box-shadow: inset 0 0 0 2px var(--gri-cizgi); }
+.kontrol { border: 1px solid var(--ayrac); border-radius: 16px; padding: 12px 16px; margin: 10px 0; }
+.kontrol .bas { display: flex; align-items: center; gap: 10px; }
+.kontrol .no { width: 26px; height: 26px; border-radius: 50%; background: var(--gri-acik); color: var(--yazi); flex: none;
+               display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+.kontrol .ad { font-weight: 700; font-size: 1.05rem; color: var(--yazi); }
+.kontrol .bas .rozet { margin-left: auto; }
+.kontrol .aciklama { color: var(--yazi2); font-size: 0.95rem; margin: 4px 0 0 36px; }
+.kontrol .kanit { margin: 8px 0 0 36px; }
+.kanit-etiket { font-size: 0.82rem; font-weight: 600; color: var(--gri); margin-bottom: 4px; }
+.kayit .not { margin-top: 6px; font-size: 0.88rem; color: var(--yazi2); }
 
 /* ---------- Küçük ekranlar ---------- */
 @media (max-width: 900px) {
@@ -559,18 +583,36 @@ if sayfa == "Atıf Analizi":
 
 TIK_HTML = '<span class="tik">✔</span> '
 ETIKET_SINIFI = {"Güçlü": "dolu", "Olası": "acik"}
-KARAR_SINIFI = {"basari": "k-mavi", "uyari": "k-sari", "bilgi": "k-gri", "hata": "k-kirmizi"}
 
-KAYNAKCA_METNI = {
-    "eslesti": ("Var", "Hedef eser, belgenin kaynakça bölümünde tek bir kayıtla eşleşti."),
-    "incelenmeli": ("İncele", "Olası bir kayıt ya da birden fazla aday var. Aşağıdaki kayıtları elle kontrol edin."),
-    "eslesmedi": ("Yok", "Kaynakça kayıtlarında hedef eser bulunamadı."),
+# Her kontrolün durumu: (kısa değer, bir cümlelik açıklama). Değer rozet ve özet kutusunda görünür.
+KAYNAKCA_DURUM = {
+    "eslesti": ("Var", "Hedef eser kaynakçada tek bir kayıtla eşleşti."),
+    "incelenmeli": ("Olası", "Kaynakçada hedefe benzeyen kayıt var; elle kontrol gerekiyor."),
+    "eslesmedi": ("Yok", "Kaynakçada hedef esere benzeyen kayıt yok."),
 }
-METIN_ICI_METNI = {
-    "bulundu": ("Var", "Metnin içinde hedef esere ait bir atıf (Yazar, Yıl) bulundu."),
-    "incelenmeli": ("İncele", "Metinde olası bir atıf var ama kesin değil."),
-    "bulunamadi": ("Yok", "Metin içinde hedef esere atıf bulunamadı."),
+METIN_DURUM = {
+    "bulundu": ("Var", "Metinde hedef esere (Yazar, Yıl) biçiminde atıf var."),
+    "incelenmeli": ("Olası", "Metinde olası bir atıf var ama kesin değil."),
+    "bulunamadi": ("Yok", "Metinde hedef esere atıf bulunamadı."),
 }
+BAGLANTI_DURUM = {
+    "baglandi": ("Var", "Metindeki atıf, kaynakçadaki kayıtla eşleşti."),
+    "incelenmeli": ("Olası", "Atıf ile kaynakça kaydı otomatik eşleştirilemedi; kanıtlara bakın."),
+    "baglanamadi": ("Yok", "Metindeki atıf ile kaynakça kaydı birbirini tutmadı."),
+}
+ROZET_SINIFI = {"Var": "ok", "Olası": "acik", "Yok": "bos"}
+
+
+def kart_basligi(metin, aciklama=""):
+    st.markdown(f'<div class="sec">{metin}</div>' + (f'<div class="secalt bos">{aciklama}</div>' if aciklama else ""), unsafe_allow_html=True)
+
+
+def kontrol_html(no, ad, deger, aciklama, kanit_basligi="", kanit=""):
+    """Sonuç kartındaki tek bir kontrol satırı: numara, ad, durum rozeti, açıklama ve (varsa) kanıtlar."""
+    rozet = f'<span class="rozet {ROZET_SINIFI.get(deger, "inc")}">{e(deger)}</span>'
+    govde = f'<div class="kanit"><div class="kanit-etiket">{e(kanit_basligi)}</div>{kanit}</div>' if kanit else ""
+    return (f'<div class="kontrol"><div class="bas"><span class="no">{no}</span><span class="ad">{e(ad)}</span>{rozet}</div>'
+            f'<div class="aciklama">{e(aciklama)}</div>{govde}</div>')
 
 if sayfa == "PDF Analizi":
 
@@ -641,102 +683,86 @@ if sayfa == "PDF Analizi":
 
     if not rapor:
         with st.container(key="kart_pdf_bos"):
-            baslik(3, "Sonuç ve kanıt", "Analiz bittiğinde sonuçlar kartlar halinde burada görünür.")
+            kart_basligi("Özet ve sonuç", "Analiz bittiğinde sonuçlar burada iki bölüm halinde görünür.")
             adimlar([
                 "Yukarıdan <b>hedef eseri</b> seçin ve yazarları kontrol edin.",
                 "<b>PDF dosyasını</b> yükleyin.",
                 "<b>PDF'i analiz et</b> düğmesine basın.",
             ])
             st.markdown(
-                '<div class="bilgi"><b>Sonuç şu kartlardan oluşur:</b> Sonuç, Özet (kaynakçada ve metin içinde bulundu mu), '
-                "Metin içi atıf, Kaynakça kaydı ve Ayrıntılı rapor.</div>",
+                '<div class="bilgi"><b>Özet:</b> tek cümlelik karar ve üç kontrolün durumu.<br>'
+                "<b>Sonuç:</b> her kontrolün ne bulduğu, kanıtlarıyla (sayfa numarası, kaynakça kaydı, metin içi atıf).</div>",
                 unsafe_allow_html=True,
             )
     else:
         tur, ana, aciklama = ozet(rapor)
-        st.markdown(f'<div class="bilgi"><b>İncelenen belge:</b> {e(st.session_state.get("pdf_ad", ""))}</div>', unsafe_allow_html=True)
-        st.write("")
+        kimlik = rapor["hedef_eser_kimligi_sonucu"]["durum"]
+        metin_ici = rapor["hedef_metin_ici_atif_sonucu"]["durum"]
+        baglanti = rapor["hedef_baglanti_sonucu"]["durum"]
+        kay_d, kay_a = KAYNAKCA_DURUM.get(kimlik, ("Okunamadı", "Kaynakça bölümü güvenilir biçimde okunamadı."))
+        met_d, met_a = METIN_DURUM.get(metin_ici, ("Aranamadı", "Bu arama için hedef eserin tam 2 yazarı girilmeli."))
+        bag_d, bag_a = BAGLANTI_DURUM.get(baglanti, ("Yapılamadı", "Eşleştirme için hem kaynakça kaydı hem metin içi atıf gerekir."))
+        kayitlar = kaynakca_kaydi_metni(rapor)
+        gorulen, atif_listesi = set(), []
+        for ad_ in rapor["hedef_metin_ici_atif_sonucu"].get("adaylar", []) + rapor["hedef_baglanti_sonucu"].get("baglantilar", []):
+            metin_, sayfa_ = ad_.get("ham_atif_metni"), ad_.get("pdf_sayfa")
+            if metin_ and (sayfa_, metin_) not in gorulen:
+                gorulen.add((sayfa_, metin_))
+                atif_listesi.append((sayfa_, metin_))
 
-        r1, r2 = st.columns([5, 6], gap="large")
-        with r1:
-            with st.container(key="sonuc_kutu"):
-                bolum("Sonuç", "Belgede neyin bulunduğu, sırayla.")
-                if tur == "hata":
-                    st.markdown(f'<div class="karar {KARAR_SINIFI[tur]}"><b>{e(ana)}</b><span>{e(aciklama)}</span></div>', unsafe_allow_html=True)
-                else:
-                    simgeler = {
-                        "var": '<span class="tik">✔</span>', "olasi": '<span class="tik sari">●</span>',
-                        "yok": '<span class="tik kirmizi">✖</span>', "bilgi": "•",
-                    }
-                    st.markdown(
-                        '<div class="karar k-mavi" style="padding:14px 22px">'
-                        + "".join(
-                            f'<div style="font-size:1.05rem;line-height:1.7"><b style="display:inline;font-size:1.05rem">{simgeler[ik]} {e(et)}:</b> {e(me)}</div>'
-                            for ik, et, me in sonuc_satirlari(rapor)
-                        ) + '</div>',
-                        unsafe_allow_html=True,
-                    )
-
-        with r2:
-            with st.container(key="ozet_kutu"):
-                bolum("Özet", "Hedef eser belgenin neresinde bulundu?")
-                kay = KAYNAKCA_METNI.get(rapor["hedef_eser_kimligi_sonucu"]["durum"], ("Belirsiz", "Kaynakça güvenilir biçimde okunamadı."))
-                met = METIN_ICI_METNI.get(rapor["hedef_metin_ici_atif_sonucu"]["durum"], ("Belirsiz", "Metin içi atıf araması yapılamadı (örneğin hedefin 2 yazarı yoktur)."))
-
-                def _tikli(d):
-                    return f"✔ {d}" if d == "Var" else d
-
-                stat_kutulari([
-                    ("Kaynakçada", _tikli(kay[0]), kay[1], "yesil" if kay[0] == "Var" else ""),
-                    ("Metin içinde", _tikli(met[0]), met[1], "yesil" if met[0] == "Var" else ""),
-                    ("Sayfa sayısı", rapor["pdf_sayfa_sayisi"] or "-", "İncelenen belgenin toplam PDF sayfası."),
-                ])
+        # ---------- ÖZET: tek karar + üç kontrolün durumu ----------
+        with st.container(key="ozet_kutu"):
+            kart_basligi(
+                "Özet",
+                f"{e(st.session_state.get('pdf_ad', ''))} · {e(rapor['pdf_sayfa_sayisi'] or '-')} PDF sayfası incelendi",
+            )
+            ikon = {"basari": "✔", "uyari": "!", "bilgi": "–", "hata": "✖"}[tur]
+            st.markdown(
+                f'<div class="hukum h-{tur}"><span class="ikon">{ikon}</span>'
+                f'<div><b>{e(ana)}</b><span>{e(aciklama)}</span></div></div>',
+                unsafe_allow_html=True,
+            )
+            stat_kutulari([
+                ("1 · Kaynakçada", kay_d, kay_a, "yesil" if kay_d == "Var" else ""),
+                ("2 · Metin içinde", met_d, met_a, "yesil" if met_d == "Var" else ""),
+                ("3 · Eşleştirme", bag_d, bag_a, "yesil" if bag_d == "Var" else ""),
+            ])
 
         st.write("")
-        r3, r4 = st.columns(2, gap="large")
-        with r3:
-            with st.container(key="atif_kutu"):
-                bolum("Metin içi atıf", "Ana metinde hedef esere yapılan atıf. Sayfa numarası PDF sırasına göredir.")
-                gorulen, atif_satirlari = set(), []
-                for ad_ in rapor["hedef_metin_ici_atif_sonucu"].get("adaylar", []) + [
-                        b for b in rapor["hedef_baglanti_sonucu"].get("baglantilar", [])]:
-                    metin_ = ad_.get("ham_atif_metni")
-                    sayfa_ = ad_.get("pdf_sayfa")
-                    if metin_ and (sayfa_, metin_) not in gorulen:
-                        gorulen.add((sayfa_, metin_))
-                        atif_satirlari.append(f'<div class="atif-satir"><b><span class="tik">✔</span> PDF sayfa {e(sayfa_)}:</b> {e(metin_)}</div>')
-                if atif_satirlari:
-                    st.markdown("".join(atif_satirlari), unsafe_allow_html=True)
-                else:
-                    st.markdown('<div class="bilgi">Metin içinde hedef esere ait atıf bulunamadı.</div>', unsafe_allow_html=True)
 
-        with r4:
-            with st.container(key="kayit_kutu"):
-                bolum("Kaynakça kaydı", "Kaynakçadaki aday kayıtlar. En güçlü eşleşme en üstte.")
-                kayitlar = kaynakca_kaydi_metni(rapor)
-                if kayitlar:
-                    st.markdown(
-                        "".join(
-                            f'<div class="kayit"><div class="ust"><span>{TIK_HTML if etiket.split()[0] == "Güçlü" else ""}Kayıt {e(kid)} · PDF sayfa {e(sayfa)}</span>'
-                            f'<span class="rozet {ETIKET_SINIFI.get(etiket.split()[0], "bos")}">{e(etiket.split(":")[0])}</span></div>'
-                            f'<div class="metin">{e(metin)}</div>'
-                            f'<div style="margin-top:6px;font-size:14px;color:#52525B">{e(etiket.split(":", 1)[1].strip() if ":" in etiket else "")}</div></div>'
-                            for kid, sayfa, metin, etiket in kayitlar
-                        ),
-                        unsafe_allow_html=True,
-                    )
-                else:
-                    st.markdown('<div class="bilgi">Kaynakçada hedef esere benzeyen bir kayıt bulunamadı.</div>', unsafe_allow_html=True)
+        # ---------- SONUÇ: her kontrol, kanıtıyla ----------
+        with st.container(key="sonuc_kutu"):
+            kart_basligi("Sonuç", "Her kontrol ne buldu? Sayfa numaraları PDF sırasına göredir.")
 
-        if rapor["bibliyografik_farkliliklar"]:
-            st.info(f"Künye farkı: {len(rapor['bibliyografik_farkliliklar'])} noktada fark var (ayrıntılı raporda).")
+            if kayitlar:
+                kay_kanit = "".join(
+                    f'<div class="kayit"><div class="ust"><span>{TIK_HTML if et.split()[0] == "Güçlü" else ""}PDF sayfa {e(sy)} · kayıt {e(kid)}</span>'
+                    f'<span class="rozet {ETIKET_SINIFI.get(et.split()[0], "bos")}">{e(et.split(":")[0])}</span></div>'
+                    f'<div class="metin">{e(mt)}</div>'
+                    f'<div class="not">{e(et.split(":", 1)[1].strip() if ":" in et else "")}</div></div>'
+                    for kid, sy, mt, et in kayitlar
+                )
+            elif kimlik == "incelenmeli":
+                kay_kanit = '<div class="bilgi">Olası bir kayıt işaretlendi ama kayıt metni çıkarılamadı. Ayrıntılı rapora bakın.</div>'
+            else:
+                kay_kanit = ""  # açıklama zaten "kayıt yok" diyor; boş kanıt kutusu gösterme
 
-        st.write("")
-        with st.container(key="ayrinti_kutu"):
-            bolum("Ayrıntılı rapor", "Aşamalar, boş sayfalar ve elle incelenecek noktalar. Raporlama ve hata arama için.")
-            with st.expander("Ayrıntılı raporu göster"):
+            met_kanit = "".join(
+                f'<div class="atif-satir"><b>PDF sayfa {e(sy)}:</b> {e(mt)}</div>' for sy, mt in atif_listesi
+            )
+
+            st.markdown(
+                kontrol_html(1, "Kaynakça kontrolü", kay_d, kay_a, "Kaynakçadaki aday kayıtlar (en güçlü eşleşme üstte)", kay_kanit)
+                + kontrol_html(2, "Metin içi atıf", met_d, met_a, "Metinde bulunan atıflar", met_kanit)
+                + kontrol_html(3, "Eşleştirme", bag_d, bag_a),
+                unsafe_allow_html=True,
+            )
+
+            if rapor["bibliyografik_farkliliklar"]:
+                st.info(f"Künye farkı: {len(rapor['bibliyografik_farkliliklar'])} noktada fark var (ayrıntılı raporda).")
+
+            with st.expander("Ayrıntılı rapor (aşamalar, boş sayfalar, teknik notlar)"):
                 st.text_area(
                     "Rapor", value=kanit_raporunu_metinlestir(rapor), height=360,
                     disabled=True, label_visibility="collapsed",
                 )
-            st.caption("PDF sayfa numarası, belgenin üzerindeki basılı sayfa numarasından farklı olabilir.")
