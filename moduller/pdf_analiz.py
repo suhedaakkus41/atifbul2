@@ -61,6 +61,48 @@ def ozet(rapor):
             "Bu PDF'te hedef esere atıf bulunamadı. Bu, belgede hata olduğu anlamına gelmez.")
 
 
+def sonuc_satirlari(rapor):
+    """Karar kutusu yerine gösterilen sıralı bilgi satırları: [(simge, etiket, metin), ...].
+
+    simge: 'var' (bulundu), 'olasi' (olası/elle kontrol), 'yok' (bulunamadı), 'bilgi'.
+    Kararı yumuşatmaz, yalnızca ne bulunduğunu tek tek söyler.
+    """
+    kimlik = rapor["hedef_eser_kimligi_sonucu"]["durum"]
+    metin_ici = rapor["hedef_metin_ici_atif_sonucu"]["durum"]
+    baglanti = rapor["hedef_baglanti_sonucu"]["durum"]
+
+    kaynakca = {
+        "eslesti": ("var", "Hedef eser kaynakçada var (tek kayıtla eşleşti)"),
+        "incelenmeli": ("olasi", "Kaynakçada olası kayıt var (kayıtlar aşağıda)"),
+        "eslesmedi": ("yok", "Kaynakçada hedef eser bulunamadı"),
+    }.get(kimlik, ("bilgi", "Kaynakça güvenilir biçimde okunamadı"))
+
+    sayfalar = []
+    for a in rapor["hedef_metin_ici_atif_sonucu"].get("adaylar", []):
+        sayfa = a.get("pdf_sayfa")
+        if sayfa is not None and sayfa not in sayfalar:
+            sayfalar.append(sayfa)
+    sayfa_metni = " (PDF sayfa " + ", ".join(str(x) for x in sorted(sayfalar)) + ")" if sayfalar else ""
+    metin = {
+        "bulundu": ("var", "Metin içinde atıf var" + sayfa_metni),
+        "incelenmeli": ("olasi", "Metin içinde olası atıf var" + sayfa_metni),
+        "bulunamadi": ("yok", "Metin içinde hedef esere atıf bulunamadı"),
+    }.get(metin_ici, ("bilgi", "Metin içi atıf araması yapılamadı (hedefin 2 yazarı olmayabilir)"))
+
+    bag = {
+        "baglandi": ("var", "Metin içi atıf ile kaynakça kaydı eşleştirildi"),
+        "incelenmeli": ("olasi", "Metin içi atıf ile kaynakça kaydı otomatik olarak kesinleştirilemedi; kanıtlara bakın"),
+        "baglanamadi": ("yok", "Metin içi atıf ile kaynakça kaydı eşleştirilemedi"),
+    }.get(baglanti, ("bilgi", "Atıf ile kaynakça arasındaki bağlantı değerlendirilemedi"))
+
+    return [
+        (kaynakca[0], "Kaynakça", kaynakca[1]),
+        (metin[0], "Metin içi", metin[1]),
+        (bag[0], "Bağlantı", bag[1]),
+        ("bilgi", "Belge", f"{rapor['pdf_sayfa_sayisi'] or '-'} PDF sayfası incelendi"),
+    ]
+
+
 def kaynakca_kaydi_metni(rapor):
     """Aday kaynakça kayıtları: [(kayit_id, sayfa, metin, etiket)].
 
