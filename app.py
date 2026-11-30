@@ -37,7 +37,9 @@ st.markdown(
 .stApp { background: var(--zemin); color: var(--yazi);
          font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 html { font-size: clamp(14px, 0.25vw + 12.6px, 17px); }
-.block-container { max-width: min(1480px, 94vw); padding: 1.4rem 0 3rem; margin: 0 auto; }
+/* Genişlik, sol panelden sonra kalan alana göre hesaplanır (vw değil); iki yanda nefes payı bırakılır. */
+.block-container { width: 100%; max-width: 1480px; box-sizing: border-box; margin: 0 auto;
+                   padding: 1.4rem clamp(1rem, 2.6vw, 3rem) 3rem; }
 header[data-testid="stHeader"] { background: transparent !important; }
 
 [data-testid="stCaptionContainer"] p { font-size: 0.95rem; color: var(--yazi2); }
@@ -173,7 +175,7 @@ table.tbl td.ilk { font-weight: 600; }
 
 /* ---------- Küçük ekranlar ---------- */
 @media (max-width: 900px) {
-  .block-container { max-width: 96vw; padding-top: 0.8rem; }
+  .block-container { max-width: 100%; padding: 0.8rem 1rem 2rem; }
   [class*="st-key-kart"] { padding: 18px 16px; border-radius: 18px; }
   .sec { font-size: 1.25rem; }
   .secalt { margin-left: 0; }
